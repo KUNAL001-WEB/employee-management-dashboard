@@ -1,27 +1,23 @@
 import React from 'react'
+import Navbar from './components/Navbar'
+import Sidebar from './components/Sidebar'
+import Dashboard from './components/Dashboard'
+
 
 const App = () => {
   return (
-    <div>
-      <h1>Employees Management Dashboard</h1>
-      <p>Welcome to the Employees management system</p>
+    <div className="min-h-screen bg-[#f4f6fa]">
 
-      <h2>Dashboard Overview</h2>
+      <Navbar />
 
-      <div>
-        <h3>Total employees</h3>
-        <p>10</p>
+      <div className="flex min-h-[calc(100vh-70px)] max-[480px]:flex-col">
+
+        <Sidebar />
+
+        <Dashboard />
+
       </div>
 
-      <div>
-        <h3>Active employess</h3>
-        <p>7</p>
-      </div>
-
-      <div>
-        <h3>Inactive employees</h3>
-        <p>3</p>
-      </div>
     </div>
   )
 }
