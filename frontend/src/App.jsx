@@ -4,6 +4,7 @@ import Sidebar from './components/Sidebar'
 import Dashboard from './components/Dashboard'
 
 
+
 const App = () => {
   return (
     <div className="min-h-screen bg-[#f4f6fa]">
@@ -15,6 +16,7 @@ const App = () => {
         <Sidebar />
 
         <Dashboard />
+
 
       </div>
 

@@ -16,7 +16,7 @@ const Dashboard = () => {
 
   const totalEmployees = employees.length;
 
-  const avtiveEmployee = employees.filter((employee)=>employee.status === "Active").length
+  const avtiveEmployees = employees.filter((employee)=>employee.status === "Active").length
 
   const inactiveEmployees = employees.filter((employee)=>employee.status === "Inactive").length
 
@@ -37,7 +37,7 @@ const Dashboard = () => {
         </div>
 
         <div className="bg-white p-[22px] rounded-[10px] shadow-sm">
-          <h2 className="text-blue-600 m-0 mb-[10px] font-bold text-xl">{avtiveEmployee}</h2>
+          <h2 className="text-blue-600 m-0 mb-[10px] font-bold text-xl">{avtiveEmployees}</h2>
           <p>Active Employees</p>
         </div>
 
@@ -49,8 +49,8 @@ const Dashboard = () => {
       </div>
 
       <EmployeeList
-      employees={employees}
-      onVeiw={handleViewEmployee}
+      employees={[]}
+      onView={handleViewEmployee}
       
       />
 
