@@ -1,7 +1,7 @@
 import React from 'react'
 import EmployeeCard from './EmployeeCard'
 
-const EmployeeList = ({ employees, onView }) => {
+const EmployeeList = ({ employees, onView, onDelete }) => {
   return (
     <section className="mt-[35px]">
 
@@ -28,7 +28,9 @@ const EmployeeList = ({ employees, onView }) => {
           {employees.map((employee) => (<EmployeeCard
             key={employee.id}
             employee={employee}
-            onView={onView} />
+            onView={onView}
+            onDelete={onDelete}
+            />
           ))}
 
         </div>
