@@ -25,6 +25,8 @@ const EmployeeList = ({ employees, onView, onDelete }) => {
 
         <div className="grid grid-cols-3 gap-5 max-[768px]:grid-cols-2 max-[480px]:grid-cols-1">
 
+          
+
           {employees.map((employee) => (<EmployeeCard
             key={employee.id}
             employee={employee}

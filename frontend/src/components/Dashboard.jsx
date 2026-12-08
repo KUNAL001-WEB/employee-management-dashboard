@@ -1,12 +1,12 @@
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import EmployeeList from './EmployeeList'
 import EmployeeForm from './EmployeeForm'
 import initialEmployees from '../data/employees'
 
 const Dashboard = () => {
 
-  
+
   const handleViewEmployee = (employee) => {
     alert(
       `Employee ID: ${employee.id}\n` +
@@ -17,11 +17,13 @@ const Dashboard = () => {
     )
   }
 
-  // Employee aur modal states
+  // Employee,modal,loading and error states
   const [employees, setEmployees] = useState(initialEmployees)
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState("")
 
-  
+
   const totalEmployees = employees.length
 
   const activeEmployees = employees.filter(
@@ -58,10 +60,57 @@ const Dashboard = () => {
     }
   }
 
+  useEffect(() => {
+
+    const controller = new AbortController()
+
+    const fetchEmployees = async () => {
+      try {
+        setLoading(true)
+        setError("")
+
+        const response = await fetch("https://dummyjson.com/users?limit=10", {
+          signal: controller.signal
+        })
+
+        if (!response.ok) {
+          throw new Error("Something went wrong")
+        }
+
+        const data = await response.json()
+
+        const formattedEmployees = data.users.map((user) => ({
+          id: user.id,
+          name: `${user.firstName} ${user.lastName}`,
+          email: user.email,
+          department: user.company?.department || "General",
+          salary: Math.floor(Math.random() * 50000) + 20000,
+          status: user.id % 2 === 0 ? "Active" : "Inactive"
+        }))
+
+        setEmployees(formattedEmployees)
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          setError(error.message)
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false)
+        }
+
+      }
+    }
+    fetchEmployees()
+    return () => {
+      controller.abort()
+    }
+  }, [])
+
+
   return (
     <main className="flex-1 min-w-0 p-[30px] max-[768px]:p-5">
 
-    
+
       <h1 className="mt-0 text-[#172d4d] font-bold text-3xl">
         Dashboard Overview
       </h1>
@@ -78,7 +127,7 @@ const Dashboard = () => {
         Add Employee
       </button>
 
-  
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 my-[25px]">
 
         <div className="bg-white p-[22px] rounded-[10px] shadow-sm">
@@ -105,11 +154,32 @@ const Dashboard = () => {
       </div>
 
       {/* Employee List */}
-      <EmployeeList
-        employees={employees}
-        onView={handleViewEmployee}
-        onDelete={handleDeleteEmployee}
-      />
+
+      {loading ? (
+
+        <div className="bg-white p-8 rounded-xl shadow-sm text-center mt-8">
+          <p className="text-gray-600 font-medium">
+            Loading employees...
+          </p>
+        </div>
+
+      ) : (
+
+        <>
+          {error && (
+            <div className="bg-red-50 text-red-600 p-4 rounded-lg mt-6">
+              {error}
+            </div>
+          )}
+
+          <EmployeeList
+            employees={employees}
+            onView={handleViewEmployee}
+            onDelete={handleDeleteEmployee}
+          />
+        </>
+
+      )}
 
       {/* Employee Modal */}
       {isModalOpen && (
