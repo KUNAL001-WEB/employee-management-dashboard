@@ -1,7 +1,16 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 const EmployeeForm = ({ onAddEmployee, onClose }) => {
+
+  const nameInputRef = useRef(null);
+
+  useEffect(() => {
+    nameInputRef.current?.focus()
+
+  }, [])
+
+
 
   const [formData, setFormData] = useState({
     name: "",
@@ -76,8 +85,9 @@ const EmployeeForm = ({ onAddEmployee, onClose }) => {
             <label className="block text-sm font-medium mb-1">
               Employee Name
             </label>
-
+ 
             <input
+              ref={nameInputRef}
               type="text"
               name="name"
               value={formData.name}
