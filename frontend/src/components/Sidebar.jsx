@@ -1,35 +1,44 @@
-import React from 'react'
+
+import { NavLink } from "react-router-dom";
 
 const Sidebar = () => {
-    return (
-        <aside className="w-[230px] shrink-0 bg-white py-[25px] px-5 max-[768px]:w-[160px] max-[768px]:py-[15px] max-[768px]:px-[10px] max-[480px]:w-full">
 
-      <h3 className='font-bold text-xl'>Menu</h3>
+  const menuItems = [
+    { name: "Dashboard", path: "/" },
+    { name: "Employees", path: "/employees" },
+    { name: "Add Employee", path: "/employees/add" },
+    { name: "Settings", path: "/settings" },
+  ];
 
-      <nav>
-        <ul className="list-none p-0 max-[480px]:flex max-[480px]:flex-wrap max-[480px]:gap-[5px]">
+  return (
+    <aside className="w-64 min-h-screen bg-white p-5 shadow-sm">
 
-          <li className="p-[14px_10px] mb-2 rounded-md cursor-pointer hover:bg-[#e8f1ff] hover:text-blue-600 max-[480px]:m-0 max-[480px]:p-2">
-            Dashboard
-          </li>
+      <h2 className="text-lg font-bold text-[#172d4d] mb-6">
+        Menu
+      </h2>
 
-          <li className="p-[14px_10px] mb-2 rounded-md cursor-pointer hover:bg-[#e8f1ff] hover:text-blue-600 max-[480px]:m-0 max-[480px]:p-2">
-            Employees
-          </li>
+      <nav className="space-y-2">
 
-          <li className="p-[14px_10px] mb-2 rounded-md cursor-pointer hover:bg-[#e8f1ff] hover:text-blue-600 max-[480px]:m-0 max-[480px]:p-2">
-            Add Employee
-          </li>
+        {menuItems.map((item) => (
+          <NavLink
+            key={item.name}
+            to={item.path}
+            className={({ isActive }) =>
+              `block px-4 py-3 rounded-lg transition ${
+                isActive
+                  ? "bg-blue-100 text-blue-700 font-semibold"
+                  : "text-gray-600 hover:bg-gray-100"
+              }`
+            }
+          >
+            {item.name}
+          </NavLink>
+        ))}
 
-          <li className="p-[14px_10px] mb-2 rounded-md cursor-pointer hover:bg-[#e8f1ff] hover:text-blue-600 max-[480px]:m-0 max-[480px]:p-2">
-            Settings
-          </li>
-
-        </ul>
       </nav>
 
     </aside>
-    )
-}
+  );
+};
 
-export default Sidebar
+export default Sidebar;

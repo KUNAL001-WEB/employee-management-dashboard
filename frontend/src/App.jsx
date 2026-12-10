@@ -1,27 +1,47 @@
-import React from 'react'
-import Navbar from './components/Navbar'
-import Sidebar from './components/Sidebar'
-import Dashboard from './components/Dashboard'
 
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 
+import MainLayout from "./layout/MainLayout";
 
-const App = () => {
+import DashboardPage from "./pages/DashboardPage";
+import EmployeesPage from "./pages/EmployeesPage";
+import AddEmployeePage from "./pages/AddEmployeePage";
+import EditEmployeePage from "./pages/EditEmployeePage";
+import NotFoundPage from "./pages/NotFoundPage";
+
+function App() {
   return (
-    <div className="min-h-screen bg-[#f4f6fa]">
+    <BrowserRouter>
+      <Routes>
 
-      <Navbar />
+        <Route path="/" element={<MainLayout />}>
+          <Route index element={<DashboardPage />} />
 
-      <div className="flex min-h-[calc(100vh-70px)] max-[480px]:flex-col">
+          <Route
+            path="employees"
+            element={<EmployeesPage />}
+          />
 
-        <Sidebar />
+          <Route
+            path="employees/add"
+            element={<AddEmployeePage />}
+          />
 
-        <Dashboard />
+          <Route
+            path="employees/edit/:id"
+            element={<EditEmployeePage />}
+          />
 
+          <Route
+            path="*"
+            element={<NotFoundPage />}
+          />
 
-      </div>
+        </Route>
 
-    </div>
-  )
+      </Routes>
+    </BrowserRouter>
+  );
 }
 
-export default App
+export default App;

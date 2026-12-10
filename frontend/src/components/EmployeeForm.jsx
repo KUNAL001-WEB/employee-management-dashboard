@@ -57,7 +57,7 @@ const EmployeeForm = ({ onAddEmployee, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div className="w-full flex justify-center">
 
       <div className="bg-white w-full max-w-md p-6 rounded-xl shadow-lg">
 
