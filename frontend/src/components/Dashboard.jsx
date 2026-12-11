@@ -7,7 +7,6 @@ import React, {
 
 import EmployeeList from "./EmployeeList";
 import EmployeeForm from "./EmployeeForm";
-
 import { useEmployees } from "../context/EmployeeContext";
 
 const Dashboard = () => {
@@ -45,9 +44,15 @@ const Dashboard = () => {
   }, [employees]);
 
   // Add Employee
-  const handleAddEmployee = useCallback((employee) => {
-    addEmployee(employee);
-    setIsModalOpen(false);
+  const handleAddEmployee = useCallback(async(employee) => {
+    const success = await addEmployee(employee);
+
+    if(success){
+      setIsModalOpen(false);
+    }
+
+    return success;
+    
   }, [addEmployee]);
 
   return (

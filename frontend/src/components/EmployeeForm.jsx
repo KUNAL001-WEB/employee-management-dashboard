@@ -30,7 +30,7 @@ const EmployeeForm = ({ onAddEmployee, onClose }) => {
   };
 
   // Handle form submission
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (
@@ -43,17 +43,19 @@ const EmployeeForm = ({ onAddEmployee, onClose }) => {
       return;
     }
 
-    onAddEmployee({
+    const success = await onAddEmployee({
       ...formData,
       salary: Number(formData.salary)
     });
 
-    setFormData({
-      name: "",
-      department: "",
-      salary: "",
-      status: "Active"
-    });
+    if (success) {
+      setFormData({
+        name: "",
+        department: "",
+        salary: "",
+        status: "Active"
+      });
+    }
   };
 
   return (
@@ -85,7 +87,7 @@ const EmployeeForm = ({ onAddEmployee, onClose }) => {
             <label className="block text-sm font-medium mb-1">
               Employee Name
             </label>
- 
+
             <input
               ref={nameInputRef}
               type="text"

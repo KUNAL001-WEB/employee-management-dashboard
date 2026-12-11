@@ -7,7 +7,10 @@ import React, {
   useCallback
 } from "react";
 
-import initialEmployees from "../data/employees";
+import {
+  getEmployees,
+  addEmployeeAPI
+} from "../services/employeeService";
 
 export const EmployeeContext = createContext(null);
 
@@ -27,9 +30,39 @@ export const useEmployees = () => {
 // Provider
 export const EmployeeProvider = ({ children }) => {
 
-  const [employees, setEmployees] = useState(initialEmployees);
+  const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  // Fetch Employees
+useEffect(() => {
+  const controller = new AbortController();
+
+  const fetchEmployees = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const data = await getEmployees(controller.signal);
+
+      setEmployees(data);
+
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        setError(error.message);
+      }
+    } finally {
+      if (!controller.signal.aborted) {
+        setLoading(false);
+      }
+    }
+  };
+
+  fetchEmployees();
+
+  return () => controller.abort();
+
+}, []);
 
   // View Employee
   const handleViewEmployee = useCallback((employee) => {
@@ -43,14 +76,27 @@ export const EmployeeProvider = ({ children }) => {
   }, []);
 
   // Add Employee
-  const addEmployee = useCallback((employee) => {
-    setEmployees((prev) => [
-      ...prev,
-      {
-        ...employee,
-        id: Date.now()
-      }
-    ]);
+  const addEmployee = useCallback(async (employee) => {
+    try {
+
+      setError("");
+
+      const newEmployee = await addEmployeeAPI(employee);
+
+      setEmployees((prev) => [
+        ...prev,
+        newEmployee
+      ]);
+
+      return true;
+
+    } catch (error) {
+      setError(error.message);
+
+      return false;
+
+    }
+
   }, []);
 
   // Delete Employee
@@ -79,67 +125,18 @@ export const EmployeeProvider = ({ children }) => {
     );
   }, []);
 
-  // Fetch Employees
-  useEffect(() => {
 
-    const controller = new AbortController();
-
-    const fetchEmployees = async () => {
-
-      try {
-        setLoading(true);
-        setError("");
-
-        const response = await fetch(
-          "https://dummyjson.com/users?limit=10",
-          { signal: controller.signal }
-        );
-
-        if (!response.ok) {
-          throw new Error("Something went wrong");
-        }
-
-        const data = await response.json();
-
-        const formattedEmployees = data.users.map((user) => ({
-          id: user.id,
-          name: `${user.firstName} ${user.lastName}`,
-          email: user.email,
-          department: user.company?.department || "General",
-          salary: Math.floor(Math.random() * 50000) + 20000,
-          status: user.id % 2 === 0 ? "Active" : "Inactive"
-        }));
-
-        setEmployees(formattedEmployees);
-
-      } catch (error) {
-
-        if (error.name !== "AbortError") {
-          setError(error.message);
-        }
-
-      } finally {
-
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-
-      }
-    };
-
-    fetchEmployees();
-
-    return () => controller.abort();
-
-  }, []);
 
   const value = {
     employees,
     setEmployees,
+
     loading,
     error,
+
     addEmployee,
     updateEmployee,
+
     handleViewEmployee,
     handleDeleteEmployee
   };
@@ -150,3 +147,6 @@ export const EmployeeProvider = ({ children }) => {
     </EmployeeContext.Provider>
   );
 };
+
+
+export default EmployeeProvider;
