@@ -1,18 +1,17 @@
 
 import React from "react";
 import EmployeeCard from "./EmployeeCard";
-import { useEmployees } from "../context/EmployeeContext";
 
-const EmployeeList = () => {
-  const {
-    employees,
-    loading,
-    error,
-    handleViewEmployee,
-    handleDeleteEmployee,
-  } = useEmployees();
+const EmployeeList = ({
+  employees,
+  loading,
+  error,
+  onView,
+  onDelete,
+  onEdit
+}) => {
 
-  // Loading state
+  // Loading State
   if (loading) {
     return (
       <section className="mt-[35px]">
@@ -25,6 +24,7 @@ const EmployeeList = () => {
 
   return (
     <section className="mt-[35px]">
+
       <h2 className="text-[#172d4d] text-xl font-bold mb-5">
         Employee List
       </h2>
@@ -39,6 +39,7 @@ const EmployeeList = () => {
       {/* Empty State */}
       {employees.length === 0 ? (
         <div className="bg-white text-center rounded-[10px] shadow-sm p-8">
+
           <h3 className="text-lg font-semibold text-[#172d4d]">
             No Employees Found
           </h3>
@@ -46,20 +47,26 @@ const EmployeeList = () => {
           <p className="text-gray-500 mt-2">
             There are currently no employees to display.
           </p>
+
         </div>
       ) : (
+
         /* Employee Cards */
         <div className="grid grid-cols-3 gap-5 max-[768px]:grid-cols-2 max-[480px]:grid-cols-1">
+
           {employees.map((employee) => (
             <EmployeeCard
               key={employee.id}
               employee={employee}
-              onView={handleViewEmployee}
-              onDelete={handleDeleteEmployee}
+              onView={onView}
+              onDelete={onDelete}
+              onEdit={onEdit}
             />
           ))}
+
         </div>
       )}
+
     </section>
   );
 };

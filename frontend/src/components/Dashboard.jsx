@@ -16,6 +16,7 @@ const Dashboard = () => {
     loading,
     error,
     addEmployee,
+    updateEmployee,
     handleViewEmployee,
     handleDeleteEmployee
   } = useEmployees();
@@ -24,7 +25,6 @@ const Dashboard = () => {
 
   // Employee Statistics
   const employeeStats = useMemo(() => {
-
     const totalEmployees = employees.length;
 
     const activeEmployees = employees.filter(
@@ -40,96 +40,131 @@ const Dashboard = () => {
       activeEmployees,
       inactiveEmployees
     };
-
   }, [employees]);
 
   // Add Employee
-  const handleAddEmployee = useCallback(async(employee) => {
+  const handleAddEmployee = useCallback(async (employee) => {
     const success = await addEmployee(employee);
 
-    if(success){
+    if (success) {
       setIsModalOpen(false);
     }
 
     return success;
-    
   }, [addEmployee]);
 
-  return (
+  // Edit Employee
+  const handleEditEmployee = useCallback(async (employee) => {
+    const newName = window.prompt(
+      "Enter updated employee name:",
+      employee.name
+    );
 
+    if (newName === null || !newName.trim()) {
+      return;
+    }
+
+    const success = await updateEmployee({
+      id: employee.id,
+      name: newName.trim()
+    });
+
+    if (success) {
+      alert("Employee updated successfully!");
+    } else {
+      alert("Failed to update employee.");
+    }
+  }, [updateEmployee]);
+
+  return (
     <main className="flex-1 min-w-0 p-[30px] max-[768px]:p-5">
 
-      <h1 className="mt-0 text-[#172d4d] font-bold text-3xl">
-        Dashboard Overview
-      </h1>
+      {/* Dashboard Header */}
+      <div className="flex justify-between items-center flex-wrap gap-4">
 
-      <p className="mt-4">
-        Welcome to Employee Management System
-      </p>
+        <div>
+          <h1 className="text-[#172d4d] text-3xl font-bold">
+            Dashboard Overview
+          </h1>
 
-      <button
-        onClick={() => setIsModalOpen(true)}
-        className="bg-[#2563eb] text-white px-5 py-2.5 rounded-lg hover:bg-blue-700 mt-4"
-      >
-        Add Employee
-      </button>
+          <p className="text-gray-500 mt-2">
+            Welcome to your Employee Management Dashboard.
+          </p>
+        </div>
 
-      {/* Employee Summary Cards */}
+        <button
+          onClick={() => setIsModalOpen(true)}
+          className="bg-[#2563eb] text-white px-5 py-3 rounded-lg hover:bg-blue-700 transition"
+        >
+          + Add Employee
+        </button>
 
+      </div>
+
+      {/* Employee Statistics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 my-[25px]">
 
         <div className="bg-white p-[22px] rounded-[10px] shadow-sm">
-          <h2 className="text-blue-600 m-0 mb-[10px] font-bold text-xl">
+          <p className="text-gray-500">Total Employees</p>
+          <h2 className="text-[#172d4d] text-3xl font-bold mt-2">
             {employeeStats.totalEmployees}
           </h2>
-          <p>Total Employees</p>
         </div>
 
         <div className="bg-white p-[22px] rounded-[10px] shadow-sm">
-          <h2 className="text-blue-600 m-0 mb-[10px] font-bold text-xl">
+          <p className="text-gray-500">Active Employees</p>
+          <h2 className="text-green-600 text-3xl font-bold mt-2">
             {employeeStats.activeEmployees}
           </h2>
-          <p>Active Employees</p>
         </div>
 
         <div className="bg-white p-[22px] rounded-[10px] shadow-sm">
-          <h2 className="text-blue-600 m-0 mb-[10px] font-bold text-xl">
+          <p className="text-gray-500">Inactive Employees</p>
+          <h2 className="text-red-500 text-3xl font-bold mt-2">
             {employeeStats.inactiveEmployees}
           </h2>
-          <p>Inactive Employees</p>
         </div>
 
       </div>
 
-      {/* Employee List */}
-
-      {loading ? (
-
-        <div className="bg-white p-8 rounded-xl shadow-sm text-center mt-8">
+      {/* Loading State */}
+      {loading && (
+        <p className="text-blue-600 font-medium my-5">
           Loading employees...
-        </div>
-
-      ) : (
-
-        <>
-          {error && (
-            <div className="bg-red-50 text-red-600 p-4 rounded-lg mt-6">
-              {error}
-            </div>
-          )}
-
-          <EmployeeList />
-        </>
-
+        </p>
       )}
 
-      {/* Employee Modal */}
+      {/* Error Message */}
+      {error && (
+        <p className="bg-red-100 text-red-600 p-3 rounded-lg my-5">
+          {error}
+        </p>
+      )}
 
-      {isModalOpen && (
-        <EmployeeForm
-          onAddEmployee={handleAddEmployee}
-          onClose={() => setIsModalOpen(false)}
+      {/* Employee List */}
+      {!loading && (
+        <EmployeeList
+          employees={employees}
+          onView={handleViewEmployee}
+          onDelete={handleDeleteEmployee}
+          onEdit={handleEditEmployee}
         />
+      )}
+
+      {/* Add Employee Modal */}
+      {isModalOpen && (
+        <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-50 p-4">
+
+          <div className="bg-white rounded-xl p-6 w-full max-w-lg">
+
+            <EmployeeForm
+              onAddEmployee={handleAddEmployee}
+              onClose={() => setIsModalOpen(false)}
+            />
+
+          </div>
+
+        </div>
       )}
 
     </main>

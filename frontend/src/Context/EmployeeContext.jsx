@@ -9,7 +9,9 @@ import React, {
 
 import {
   getEmployees,
-  addEmployeeAPI
+  addEmployeeAPI,
+  updateEmployeeAPI,
+  deleteEmployeeAPI
 } from "../services/employeeService";
 
 export const EmployeeContext = createContext(null);
@@ -35,34 +37,34 @@ export const EmployeeProvider = ({ children }) => {
   const [error, setError] = useState("");
 
   // Fetch Employees
-useEffect(() => {
-  const controller = new AbortController();
+  useEffect(() => {
+    const controller = new AbortController();
 
-  const fetchEmployees = async () => {
-    try {
-      setLoading(true);
-      setError("");
+    const fetchEmployees = async () => {
+      try {
+        setLoading(true);
+        setError("");
 
-      const data = await getEmployees(controller.signal);
+        const data = await getEmployees(controller.signal);
 
-      setEmployees(data);
+        setEmployees(data);
 
-    } catch (error) {
-      if (error.name !== "AbortError") {
-        setError(error.message);
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          setError(error.message);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
-    } finally {
-      if (!controller.signal.aborted) {
-        setLoading(false);
-      }
-    }
-  };
+    };
 
-  fetchEmployees();
+    fetchEmployees();
 
-  return () => controller.abort();
+    return () => controller.abort();
 
-}, []);
+  }, []);
 
   // View Employee
   const handleViewEmployee = useCallback((employee) => {
@@ -78,7 +80,6 @@ useEffect(() => {
   // Add Employee
   const addEmployee = useCallback(async (employee) => {
     try {
-
       setError("");
 
       const newEmployee = await addEmployeeAPI(employee);
@@ -89,40 +90,64 @@ useEffect(() => {
       ]);
 
       return true;
-
     } catch (error) {
       setError(error.message);
-
       return false;
-
     }
-
-  }, []);
+  }, [])
 
   // Delete Employee
-  const handleDeleteEmployee = useCallback((id) => {
+  const handleDeleteEmployee = useCallback(async (id) => {
 
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this employee?"
     );
 
-    if (confirmDelete) {
+    if (!confirmDelete) return false;
+
+    try {
+      setError("");
+
+      await deleteEmployeeAPI(id);
+
       setEmployees((prev) =>
-        prev.filter((employee) => employee.id !== id)
+        prev.filter(
+          (employee) => String(employee.id) !== String(id)
+        )
       );
+
+      return true;
+    } catch (error) {
+      setError(error.message);
+      return false;
     }
 
   }, []);
 
   // Update Employee
-  const updateEmployee = useCallback((updatedEmployee) => {
-    setEmployees((prev) =>
-      prev.map((employee) =>
-        employee.id === updatedEmployee.id
-          ? updatedEmployee
-          : employee
-      )
-    );
+  const updateEmployee = useCallback(async (updatedEmployee) => {
+    try {
+      setError("");
+
+      const updatedData = await updateEmployeeAPI(
+        updatedEmployee.id,
+        updatedEmployee
+      );
+
+      setEmployees((prev) =>
+        prev.map((employee) =>
+          String(employee.id) === String(updatedData.id)
+            ? { ...employee, ...updatedData }
+            : employee
+        )
+      );
+
+      return true;
+
+    } catch (error) {
+      setError(error.message);
+      return false;
+    }
   }, []);
 
 
