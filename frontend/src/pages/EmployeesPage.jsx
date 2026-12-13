@@ -1,7 +1,18 @@
 
+import { useNavigate } from "react-router-dom";
 import EmployeeList from "../components/EmployeeList";
+import { useEmployees } from "../context/EmployeeContext";
 
 const EmployeesPage = () => {
+  const navigate = useNavigate();
+  const {
+    employees,
+    loading,
+    error,
+    handleViewEmployee,
+    handleDeleteEmployee
+  } = useEmployees();
+
   return (
     <div>
 
@@ -9,7 +20,14 @@ const EmployeesPage = () => {
         All Employees
       </h1>
 
-      <EmployeeList />
+      <EmployeeList
+        employees={employees}
+        loading={loading}
+        error={error}
+        onView={handleViewEmployee}
+        onDelete={handleDeleteEmployee}
+        onEdit={(employee) => navigate(`/employees/edit/${employee.id}`)}
+      />
 
     </div>
   );

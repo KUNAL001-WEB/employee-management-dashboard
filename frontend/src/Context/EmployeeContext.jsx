@@ -71,6 +71,7 @@ export const EmployeeProvider = ({ children }) => {
     alert(
       `Employee ID: ${employee.id}\n` +
       `Name: ${employee.name}\n` +
+      `Email: ${employee.email || "Not Available"}\n` +
       `Department: ${employee.department}\n` +
       `Salary: ₹${employee.salary.toLocaleString("en-IN")}\n` +
       `Status: ${employee.status}`

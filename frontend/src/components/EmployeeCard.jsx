@@ -10,6 +10,9 @@ const EmployeeCard = ({ employee, onView, onDelete, onEdit }) => {
         {employee.name}
       </h3>
 
+      <p className="text-gray-500 text-sm mt-2">
+        {employee.email || "Email not available"}
+      </p>
       <p className="text-gray-500 text-sm mb-2">
         Employee ID: {employee.id}
       </p>
@@ -23,11 +26,10 @@ const EmployeeCard = ({ employee, onView, onDelete, onEdit }) => {
       </p>
 
       <span
-        className={`px-3 py-[5px] rounded-full text-[13px] ${
-          employee.status === "Active"
+        className={`px-3 py-[5px] rounded-full text-[13px] ${employee.status === "Active"
             ? "bg-green-100 text-green-800"
             : "bg-red-100 text-red-800"
-        }`}
+          }`}
       >
         {employee.status}
       </span>

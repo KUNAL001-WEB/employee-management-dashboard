@@ -1,7 +1,18 @@
 
 import React, { useEffect, useRef, useState } from "react";
 
-const EmployeeForm = ({ onAddEmployee, onClose }) => {
+const EmployeeForm = ({ onAddEmployee, onUpdateEmployee, onClose, employeeToEdit }) => {
+
+  const [formData, setFormData] = useState({
+    name: employeeToEdit?.name || "",
+    email: employeeToEdit?.email || "",
+    department: employeeToEdit?.department || "",
+    salary: employeeToEdit?.salary ?? "",
+    status: employeeToEdit?.status || "Active"
+  });
+
+  // Store validation errors
+  const [errors, setErrors] = useState({})
 
   const nameInputRef = useRef(null);
 
@@ -10,14 +21,16 @@ const EmployeeForm = ({ onAddEmployee, onClose }) => {
 
   }, [])
 
-
-
-  const [formData, setFormData] = useState({
-    name: "",
-    department: "",
-    salary: "",
-    status: "Active"
-  });
+  useEffect(() => {
+    setFormData({
+      name: employeeToEdit?.name || "",
+      email: employeeToEdit?.email || "",
+      department: employeeToEdit?.department || "",
+      salary: employeeToEdit?.salary ?? "",
+      status: employeeToEdit?.status || "Active"
+    })
+    setErrors({})
+  }, [employeeToEdit])
 
   // Handle input changes
   const handleChange = (e) => {
@@ -27,103 +40,170 @@ const EmployeeForm = ({ onAddEmployee, onClose }) => {
       ...prevData,
       [name]: value
     }));
+
+    setErrors((prevData) => ({
+      ...prevData,
+      [name]: ""
+    }))
   };
+
+  // Validate form
+  const validateForm = () => {
+
+    const newErrors = {}
+
+    if (!formData.name.trim()) {
+      newErrors.name = "Name is required"
+    }
+
+    if (!formData.email.trim()) {
+      newErrors.email = "Email is required"
+    } else if (
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)
+    ) {
+      newErrors.email = "Enter a valid email address"
+    }
+
+    if (!formData.department.trim()) {
+      newErrors.department = "Department is required"
+    }
+
+    if (formData.salary === "") {
+      newErrors.salary = "salary is required"
+    } else if (
+      !Number.isFinite(Number(formData.salary)) ||
+      Number(formData.salary) <= 0
+    ) {
+      newErrors.salary = "Salary must be greater than 0"
+    }
+    setErrors(newErrors)
+
+    return Object.keys(newErrors).length === 0
+  }
 
   // Handle form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (
-      !formData.name.trim() ||
-      !formData.department.trim() ||
-      !formData.salary ||
-      Number(formData.salary) <= 0
-    ) {
-      alert("Please enter valid employee details.");
-      return;
+    if (!validateForm()) {
+      return
     }
 
-    const success = await onAddEmployee({
+    const employeeData = {
       ...formData,
       salary: Number(formData.salary)
-    });
+    }
 
-    if (success) {
-      setFormData({
-        name: "",
-        department: "",
-        salary: "",
-        status: "Active"
-      });
+    try {
+      if (employeeToEdit) {
+        const success = await onUpdateEmployee({
+          ...employeeData,
+          id: employeeToEdit.id
+        })
+        if (success) {
+          onClose()
+        }
+      } else {
+        const success = await onAddEmployee(employeeData)
+        if (success) {
+          onClose()
+        }
+      }
+    } catch (error) {
+      console.error("Employee submission failed:", error)
     }
   };
 
-  return (
-    <div className="w-full flex justify-center">
+   return (
 
-      <div className="bg-white w-full max-w-md p-6 rounded-xl shadow-lg">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
 
-        <div className="flex justify-between items-center mb-5">
+      <div className="bg-white w-full max-w-lg rounded-xl p-6 shadow-lg">
 
-          <h2 className="text-xl font-bold text-[#172d4d]">
-            Add New Employee
-          </h2>
+        <h2 className="text-[#172d4d] text-2xl font-bold mb-6">
 
-          <button
-            onClick={onClose}
-            type="button"
-            className="text-gray-500 text-2xl hover:text-red-500"
-          >
-            &times;
-          </button>
+          {employeeToEdit ? "Edit Employee" : "Add Employee"}
 
-        </div>
+        </h2>
 
         <form onSubmit={handleSubmit} className="space-y-4">
 
           {/* Employee Name */}
-
           <div>
-            <label className="block text-sm font-medium mb-1">
+
+            <label className="block text-sm font-medium mb-2">
               Employee Name
             </label>
 
             <input
-              ref={nameInputRef}
               type="text"
               name="name"
               value={formData.name}
               onChange={handleChange}
               placeholder="Enter employee name"
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
             />
+
+            {errors.name && (
+              <p className="text-red-500 text-sm mt-1">
+                {errors.name}
+              </p>
+            )}
+
+          </div>
+
+          {/* Email */}
+          <div>
+
+            <label className="block text-sm font-medium mb-2">
+              Email
+            </label>
+
+            <input
+              type="email"
+              name="email"
+              value={formData.email}
+              onChange={handleChange}
+              placeholder="Enter employee email"
+              className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+            />
+
+            {errors.email && (
+              <p className="text-red-500 text-sm mt-1">
+                {errors.email}
+              </p>
+            )}
+
           </div>
 
           {/* Department */}
-
           <div>
-            <label className="block text-sm font-medium mb-1">
+
+            <label className="block text-sm font-medium mb-2">
               Department
             </label>
 
-            <select
+            <input
+              type="text"
               name="department"
               value={formData.department}
               onChange={handleChange}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">Select Department</option>
-              <option value="IT">IT</option>
-              <option value="HR">HR</option>
-              <option value="Finance">Finance</option>
-              <option value="Marketing">Marketing</option>
-            </select>
+              placeholder="Enter department"
+              className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+            />
+
+            {errors.department && (
+              <p className="text-red-500 text-sm mt-1">
+                {errors.department}
+              </p>
+            )}
+
           </div>
 
           {/* Salary */}
-
           <div>
-            <label className="block text-sm font-medium mb-1">
+
+            <label className="block text-sm font-medium mb-2">
               Salary
             </label>
 
@@ -133,15 +213,21 @@ const EmployeeForm = ({ onAddEmployee, onClose }) => {
               value={formData.salary}
               onChange={handleChange}
               placeholder="Enter salary"
-              min="1"
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
             />
+
+            {errors.salary && (
+              <p className="text-red-500 text-sm mt-1">
+                {errors.salary}
+              </p>
+            )}
+
           </div>
 
           {/* Status */}
-
           <div>
-            <label className="block text-sm font-medium mb-1">
+
+            <label className="block text-sm font-medium mb-2">
               Status
             </label>
 
@@ -149,30 +235,36 @@ const EmployeeForm = ({ onAddEmployee, onClose }) => {
               name="status"
               value={formData.status}
               onChange={handleChange}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
             >
+
               <option value="Active">Active</option>
               <option value="Inactive">Inactive</option>
+
             </select>
+
           </div>
 
           {/* Buttons */}
-
           <div className="flex gap-3 pt-3">
+
+            <button
+              type="submit"
+              className="flex-1 bg-[#2563eb] text-white py-3 rounded-lg hover:bg-blue-700 transition"
+            >
+
+              {employeeToEdit ? "Update Employee" : "Add Employee"}
+
+            </button>
 
             <button
               type="button"
               onClick={onClose}
-              className="w-full border border-gray-300 py-2 rounded-lg hover:bg-gray-100"
+              className="flex-1 bg-gray-200 text-gray-700 py-3 rounded-lg hover:bg-gray-300 transition"
             >
-              Cancel
-            </button>
 
-            <button
-              type="submit"
-              className="w-full bg-[#2563eb] text-white py-2 rounded-lg hover:bg-blue-700"
-            >
-              Add Employee
+              Cancel
+
             </button>
 
           </div>
@@ -182,9 +274,8 @@ const EmployeeForm = ({ onAddEmployee, onClose }) => {
       </div>
 
     </div>
-  );
-};
 
-export default EmployeeForm;
+  )
+}
 
-
+export default EmployeeForm

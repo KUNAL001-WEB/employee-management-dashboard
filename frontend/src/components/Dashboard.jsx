@@ -22,6 +22,7 @@ const Dashboard = () => {
   } = useEmployees();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingEmployee, setEditingEmployee] = useState(null);
 
   // Employee Statistics
   const employeeStats = useMemo(() => {
@@ -54,27 +55,22 @@ const Dashboard = () => {
   }, [addEmployee]);
 
   // Edit Employee
-  const handleEditEmployee = useCallback(async (employee) => {
-    const newName = window.prompt(
-      "Enter updated employee name:",
-      employee.name
-    );
+  const handleEditEmployee = useCallback((employee) => {
+    setEditingEmployee(employee);
+  }, []);
 
-    if (newName === null || !newName.trim()) {
-      return;
-    }
+  // Update Employee
 
-    const success = await updateEmployee({
-      id: employee.id,
-      name: newName.trim()
-    });
+  const handleUpdateEmployee = useCallback(async (employee) => {
+    const success = await updateEmployee(employee);
 
     if (success) {
-      alert("Employee updated successfully!");
-    } else {
-      alert("Failed to update employee.");
+      setEditingEmployee(null);
     }
+
+    return success;
   }, [updateEmployee]);
+
 
   return (
     <main className="flex-1 min-w-0 p-[30px] max-[768px]:p-5">
@@ -152,14 +148,20 @@ const Dashboard = () => {
       )}
 
       {/* Add Employee Modal */}
-      {isModalOpen && (
+      {(isModalOpen || editingEmployee) && (
         <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-50 p-4">
 
           <div className="bg-white rounded-xl p-6 w-full max-w-lg">
 
             <EmployeeForm
               onAddEmployee={handleAddEmployee}
-              onClose={() => setIsModalOpen(false)}
+              onUpdateEmployee={handleUpdateEmployee}
+              employeeToEdit={editingEmployee}
+              onClose={() => {
+                setIsModalOpen(false);
+                setEditingEmployee(null);
+              }
+              }
             />
 
           </div>
