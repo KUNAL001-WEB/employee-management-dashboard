@@ -1,12 +1,14 @@
 
 import React, {
   useCallback,
+  useEffect,
   useMemo,
   useState
 } from "react";
 
 import EmployeeList from "./EmployeeList";
 import EmployeeForm from "./EmployeeForm";
+import EmployeeFilters from "./EmployeeFilters";
 import { useEmployees } from "../context/EmployeeContext";
 
 const Dashboard = () => {
@@ -23,6 +25,59 @@ const Dashboard = () => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingEmployee, setEditingEmployee] = useState(null);
+
+  // Search and Filter States
+
+  const [search, setSearch] = useState("");
+
+  const [debounceSearch, setDebounceSearch] = useState("");
+
+  const [department, setDepartment] = useState("All");
+
+  const [status, setStatus] = useState("All");
+
+  // Debouncing
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebounceSearch(search);
+    }, 300);
+
+    return () => clearTimeout(timer);
+
+  }, [search])
+
+  // Get Unique Departments
+  const departments = useMemo(() => {
+
+    return [
+      ...new Set(
+        employees.map((employee) => employee.department)
+      )
+    ];
+
+  }, [employees]);
+
+  // Search and Combined Filters
+
+  const filteredEmployees = useMemo(() => {
+    return employees.filter((employee) => {
+      const searchValue = debounceSearch.trim().toLowerCase();
+
+      const matchesSearch = (employee.name || "").toLowerCase().includes(searchValue) ||
+        (employee.email || "").toLowerCase().includes(searchValue);
+
+      const matchesDepartment = department === "All" ||
+        employee.department === department;
+
+      const matchesStatus =
+        status === "All" ||
+        employee.status === status;
+
+      return matchesSearch && matchesDepartment && matchesStatus;
+    })
+  }, [employees, debounceSearch, department, status]);
+
 
   // Employee Statistics
   const employeeStats = useMemo(() => {
@@ -137,10 +192,23 @@ const Dashboard = () => {
         </p>
       )}
 
+      {/* Employee Search and Filters */}
+      {!loading && !error && (
+        <EmployeeFilters
+          search={search}
+          setSearch={setSearch}
+          department={department}
+          setDepartment={setDepartment}
+          status={status}
+          setStatus={setStatus}
+          departments={departments}
+        />
+      )}
+
       {/* Employee List */}
-      {!loading && (
+      {!loading && !error && (
         <EmployeeList
-          employees={employees}
+          employees={filteredEmployees}
           onView={handleViewEmployee}
           onDelete={handleDeleteEmployee}
           onEdit={handleEditEmployee}
