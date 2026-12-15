@@ -36,6 +36,12 @@ const Dashboard = () => {
 
   const [status, setStatus] = useState("All");
 
+  // Sorting and Pagination states
+
+  const [sortBy, setSortBy] = useState("name-asc");
+  const [currentPage, setCurrentPage] = useState(1);
+  const employeePerPage = 5;
+
   // Debouncing
 
   useEffect(() => {
@@ -78,6 +84,81 @@ const Dashboard = () => {
     })
   }, [employees, debounceSearch, department, status]);
 
+  // Sorting Employees
+
+  const sortedEmployees = useMemo(() => {
+
+    const sorted = [...filteredEmployees];
+
+    switch (sortBy) {
+
+      case "name-asc":
+        return sorted.sort((a, b) =>
+          a.name.localeCompare(b.name)
+        );
+
+      case "name-desc":
+        return sorted.sort((a, b) =>
+          b.name.localeCompare(a.name)
+        );
+
+      case "department-asc":
+        return sorted.sort((a, b) =>
+          a.department.localeCompare(b.department)
+        );
+
+      case "department-desc":
+        return sorted.sort((a, b) =>
+          b.department.localeCompare(a.department)
+        );
+
+      case "salary-asc":
+        return sorted.sort((a, b) =>
+          a.salary - b.salary
+        );
+
+      case "salary-desc":
+        return sorted.sort((a, b) =>
+          b.salary - a.salary
+        );
+
+      default:return sorted;
+    }
+  }, [filteredEmployees, sortBy]);
+
+  // Pagination Logic
+
+  const totalPages = Math.ceil(
+    sortedEmployees.length / employeePerPage
+  );
+
+  const startIndex = (currentPage - 1) * employeePerPage;
+
+  const endIndex = startIndex + employeePerPage;
+  const paginatedEmployees = sortedEmployees.slice(startIndex,
+    endIndex
+  );
+
+  // Reset Page When Search, Filter or Sorting Changes
+
+  useEffect(() => {
+
+    setCurrentPage(1);
+
+  }, [debounceSearch, department, status, sortBy]);
+
+  // Handle Invalid Page After Employee Deletion
+
+  useEffect(() => {
+
+    if (totalPages === 0 && currentPage !== 1) {
+      setCurrentPage(1);
+    }
+    else if (currentPage > totalPages && totalPages > 0) {
+      setCurrentPage(totalPages);
+    }
+
+  }, [currentPage, totalPages]);
 
   // Employee Statistics
   const employeeStats = useMemo(() => {
@@ -205,15 +286,120 @@ const Dashboard = () => {
         />
       )}
 
+      {/* Sorting UI */}
+
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 my-5">
+
+        <h2 className="text-xl font-bold text-[#172d4d]">
+          Employee List
+        </h2>
+
+        <div className="flex items-center gap-3">
+
+          <label className="text-sm font-medium text-gray-600">
+            Sort By:
+          </label>
+
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            className="border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+          >
+
+            <option value="name-asc">
+              Name (A-Z)
+            </option>
+
+            <option value="name-desc">
+              Name (Z-A)
+            </option>
+
+            <option value="department-asc">
+              Department (A-Z)
+            </option>
+
+            <option value="department-desc">
+              Department (Z-A)
+            </option>
+
+            <option value="salary-asc">
+              Salary (Low to High)
+            </option>
+
+            <option value="salary-desc">
+              Salary (High to Low)
+            </option>
+
+          </select>
+
+        </div>
+
+      </div>
+
       {/* Employee List */}
       {!loading && !error && (
         <EmployeeList
-          employees={filteredEmployees}
+          employees={paginatedEmployees}
           onView={handleViewEmployee}
           onDelete={handleDeleteEmployee}
           onEdit={handleEditEmployee}
         />
       )}
+
+{totalPages > 0 && (
+  <div className="flex flex-wrap items-center justify-between gap-4 mt-6">
+
+    <p className="text-sm text-gray-500">
+      Showing {startIndex + 1} to{" "}
+      {Math.min(endIndex, sortedEmployees.length)} of{" "}
+      {sortedEmployees.length} employees
+    </p>
+
+    <div className="flex items-center gap-2">
+
+      <button
+        onClick={() =>
+          setCurrentPage((prev) => prev - 1)
+        }
+        disabled={currentPage === 1}
+        className="px-3 py-2 border rounded-lg text-sm disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-100"
+      >
+        Previous
+      </button>
+
+      {Array.from(
+        { length: totalPages },
+        (_, index) => index + 1
+      ).map((page) => (
+
+        <button
+          key={page}
+          onClick={() => setCurrentPage(page)}
+          className={`px-3 py-2 rounded-lg text-sm border ${
+            currentPage === page
+              ? "bg-[#172d4d] text-white border-[#172d4d]"
+              : "bg-white text-gray-700 hover:bg-gray-100"
+          }`}
+        >
+          {page}
+        </button>
+
+      ))}
+
+      <button
+        onClick={() =>
+          setCurrentPage((prev) => prev + 1)
+        }
+        disabled={currentPage === totalPages}
+        className="px-3 py-2 border rounded-lg text-sm disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-100"
+      >
+        Next
+      </button>
+
+    </div>
+
+  </div>
+)}
 
       {/* Add Employee Modal */}
       {(isModalOpen || editingEmployee) && (
