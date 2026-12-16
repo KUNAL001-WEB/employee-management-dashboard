@@ -35,36 +35,40 @@ export const EmployeeProvider = ({ children }) => {
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
 
-  // Fetch Employees
+  const fetchEmployees = useCallback(async (signal) => {
+    try {
+      setLoading(true);
+      setError("");
+      setLoadError("");
+
+      const data = await getEmployees(signal);
+      setEmployees(data);
+      return true;
+    } catch (fetchError) {
+      if (fetchError.name !== "AbortError") {
+        setLoadError(fetchError.message);
+        setError(fetchError.message);
+      }
+      return false;
+    } finally {
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
+    }
+  }, []);
+
   useEffect(() => {
     const controller = new AbortController();
-
-    const fetchEmployees = async () => {
-      try {
-        setLoading(true);
-        setError("");
-
-        const data = await getEmployees(controller.signal);
-
-        setEmployees(data);
-
-      } catch (error) {
-        if (error.name !== "AbortError") {
-          setError(error.message);
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    fetchEmployees();
-
+    fetchEmployees(controller.signal);
     return () => controller.abort();
+  }, [fetchEmployees]);
 
-  }, []);
+  const retryEmployees = useCallback(
+    () => fetchEmployees(),
+    [fetchEmployees]
+  );
 
   // View Employee
   const handleViewEmployee = useCallback((employee) => {
@@ -159,9 +163,11 @@ export const EmployeeProvider = ({ children }) => {
 
     loading,
     error,
+    loadError,
 
     addEmployee,
     updateEmployee,
+    retryEmployees,
 
     handleViewEmployee,
     handleDeleteEmployee

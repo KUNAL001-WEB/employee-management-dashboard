@@ -8,7 +8,8 @@ const EmployeesPage = () => {
   const {
     employees,
     loading,
-    error,
+    loadError,
+    retryEmployees,
     handleViewEmployee,
     handleDeleteEmployee
   } = useEmployees();
@@ -23,7 +24,8 @@ const EmployeesPage = () => {
       <EmployeeList
         employees={employees}
         loading={loading}
-        error={error}
+        error={loadError}
+        onRetry={retryEmployees}
         onView={handleViewEmployee}
         onDelete={handleDeleteEmployee}
         onEdit={(employee) => navigate(`/employees/edit/${employee.id}`)}

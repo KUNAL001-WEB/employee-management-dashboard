@@ -2,6 +2,7 @@
 import EmployeeForm from "../components/EmployeeForm";
 import { useNavigate } from "react-router-dom";
 import { useEmployees } from "../context/EmployeeContext";
+import Modal from "../components/ui/Modal";
 
 const AddEmployeePage = () => {
 
@@ -9,14 +10,11 @@ const AddEmployeePage = () => {
 
   const { addEmployee } = useEmployees();
 
-  const handleAddEmployee = (employee) => {
-
-    addEmployee({
+  const handleAddEmployee = async (employee) => {
+    return addEmployee({
       ...employee,
       id: Date.now()
     });
-
-    navigate("/employees");
   };
 
   const handleClose = () => {
@@ -24,18 +22,12 @@ const AddEmployeePage = () => {
   };
 
   return (
-    <div>
-
-      <h1 className="text-2xl font-bold text-[#172d4d] mb-6">
-        Add New Employee
-      </h1>
-
+    <Modal isOpen onClose={handleClose} title="Add Employee">
       <EmployeeForm
         onAddEmployee={handleAddEmployee}
         onClose={handleClose}
       />
-
-    </div>
+    </Modal>
   );
 };
 

@@ -91,10 +91,18 @@
     {
       "name": "Harry Geller",
       "email": "harry.jons@example.com",
-      "department": "HR",
+      "department": "Marketing",
       "salary": 45000,
       "status": "Active",
-      "id": 1797157592441
+      "id": 1796992510730
+    },
+    {
+      "name": "Harsh Sharma",
+      "email": "harsh.sh@example.com",
+      "department": "IT",
+      "salary": 27500,
+      "status": "Inactive",
+      "id": 1797423921767
     }
   ]
 }

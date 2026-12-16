@@ -1,4 +1,5 @@
 import React from 'react'
+import Input from "./ui/Input";
 
 const EmployeeFilters = ({ search,
     setSearch,
@@ -14,12 +15,15 @@ const EmployeeFilters = ({ search,
 
                 {/* Search Input */}
 
-                <input
-                    type="text"
+                <Input
+                    label="Search employees"
+                    labelClassName="sr-only"
+                    name="search"
                     value={search}
-                    onChange={(e) => setSearch(e.target.value)}
+                    onChange={(event) => setSearch(event.target.value)}
                     placeholder="Search by name or email"
-                    className="w-full border border-gray-200 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
+                    containerClassName="mb-0"
+                    className="border-gray-200 px-4 py-3"
                 />
 
                 {/* Department filter */}

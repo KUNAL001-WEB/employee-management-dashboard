@@ -1,5 +1,6 @@
 
 import React from "react";
+import Button from "./ui/Button";
 
 const EmployeeCard = ({ employee, onView, onDelete, onEdit }) => {
 
@@ -27,8 +28,8 @@ const EmployeeCard = ({ employee, onView, onDelete, onEdit }) => {
 
       <span
         className={`px-3 py-[5px] rounded-full text-[13px] ${employee.status === "Active"
-            ? "bg-green-100 text-green-800"
-            : "bg-red-100 text-red-800"
+          ? "bg-green-100 text-green-800"
+          : "bg-red-100 text-red-800"
           }`}
       >
         {employee.status}
@@ -38,28 +39,28 @@ const EmployeeCard = ({ employee, onView, onDelete, onEdit }) => {
       <div className="flex flex-wrap gap-3 mt-4">
 
         {/* View Button */}
-        <button
+        <Button
           onClick={() => onView(employee)}
-          className="flex-1 bg-[#2563eb] text-white py-2 px-3 rounded-lg hover:bg-blue-700"
+          variant="primary"
         >
-          View Details
-        </button>
+          View
+        </Button>
 
         {/* Edit Button */}
-        <button
+        <Button
           onClick={() => onEdit(employee)}
-          className="flex-1 bg-yellow-500 text-white py-2 px-3 rounded-lg hover:bg-yellow-600"
+          variant="secondary"
         >
           Edit
-        </button>
+        </Button>
 
         {/* Delete Button */}
-        <button
+        <Button
           onClick={() => onDelete(employee.id)}
-          className="flex-1 bg-red-500 text-white py-2 px-3 rounded-lg hover:bg-red-600"
+          variant="danger"
         >
           Delete
-        </button>
+        </Button>
 
       </div>
 

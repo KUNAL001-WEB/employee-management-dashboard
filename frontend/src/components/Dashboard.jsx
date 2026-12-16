@@ -10,6 +10,10 @@ import EmployeeList from "./EmployeeList";
 import EmployeeForm from "./EmployeeForm";
 import EmployeeFilters from "./EmployeeFilters";
 import { useEmployees } from "../context/EmployeeContext";
+import Button from "./ui/Button";
+import Modal from "./ui/Modal";
+import Loader from "./ui/Loader";
+import ErrorState from "./ui/ErrorState";
 
 const Dashboard = () => {
 
@@ -17,8 +21,10 @@ const Dashboard = () => {
     employees,
     loading,
     error,
+    loadError,
     addEmployee,
     updateEmployee,
+    retryEmployees,
     handleViewEmployee,
     handleDeleteEmployee
   } = useEmployees();
@@ -122,7 +128,7 @@ const Dashboard = () => {
           b.salary - a.salary
         );
 
-      default:return sorted;
+      default: return sorted;
     }
   }, [filteredEmployees, sortBy]);
 
@@ -224,12 +230,9 @@ const Dashboard = () => {
           </p>
         </div>
 
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="bg-[#2563eb] text-white px-5 py-3 rounded-lg hover:bg-blue-700 transition"
-        >
+        <Button onClick={() => setIsModalOpen(true)}>
           + Add Employee
-        </button>
+        </Button>
 
       </div>
 
@@ -239,21 +242,21 @@ const Dashboard = () => {
         <div className="bg-white p-[22px] rounded-[10px] shadow-sm">
           <p className="text-gray-500">Total Employees</p>
           <h2 className="text-[#172d4d] text-3xl font-bold mt-2">
-            {employeeStats.totalEmployees}
+            {loading || loadError ? "—" : employeeStats.totalEmployees}
           </h2>
         </div>
 
         <div className="bg-white p-[22px] rounded-[10px] shadow-sm">
           <p className="text-gray-500">Active Employees</p>
           <h2 className="text-green-600 text-3xl font-bold mt-2">
-            {employeeStats.activeEmployees}
+            {loading || loadError ? "—" : employeeStats.activeEmployees}
           </h2>
         </div>
 
         <div className="bg-white p-[22px] rounded-[10px] shadow-sm">
           <p className="text-gray-500">Inactive Employees</p>
           <h2 className="text-red-500 text-3xl font-bold mt-2">
-            {employeeStats.inactiveEmployees}
+            {loading || loadError ? "—" : employeeStats.inactiveEmployees}
           </h2>
         </div>
 
@@ -261,13 +264,15 @@ const Dashboard = () => {
 
       {/* Loading State */}
       {loading && (
-        <p className="text-blue-600 font-medium my-5">
-          Loading employees...
-        </p>
+        <Loader message="Loading employees..." />
+      )}
+
+      {loadError && (
+        <ErrorState onRetry={retryEmployees} />
       )}
 
       {/* Error Message */}
-      {error && (
+      {error && !loadError && (
         <p className="bg-red-100 text-red-600 p-3 rounded-lg my-5">
           {error}
         </p>
@@ -288,53 +293,31 @@ const Dashboard = () => {
 
       {/* Sorting UI */}
 
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 my-5">
+      {!loading && !loadError && !error && (
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 my-5">
+          <h2 className="text-xl font-bold text-[#172d4d]">
+            Employee List
+          </h2>
 
-        <h2 className="text-xl font-bold text-[#172d4d]">
-          Employee List
-        </h2>
-
-        <div className="flex items-center gap-3">
-
-          <label className="text-sm font-medium text-gray-600">
-            Sort By:
-          </label>
-
-          <select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-            className="border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-          >
-
-            <option value="name-asc">
-              Name (A-Z)
-            </option>
-
-            <option value="name-desc">
-              Name (Z-A)
-            </option>
-
-            <option value="department-asc">
-              Department (A-Z)
-            </option>
-
-            <option value="department-desc">
-              Department (Z-A)
-            </option>
-
-            <option value="salary-asc">
-              Salary (Low to High)
-            </option>
-
-            <option value="salary-desc">
-              Salary (High to Low)
-            </option>
-
-          </select>
-
+          <div className="flex items-center gap-3">
+            <label className="text-sm font-medium text-gray-600">
+              Sort By:
+            </label>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+            >
+              <option value="name-asc">Name (A-Z)</option>
+              <option value="name-desc">Name (Z-A)</option>
+              <option value="department-asc">Department (A-Z)</option>
+              <option value="department-desc">Department (Z-A)</option>
+              <option value="salary-asc">Salary (Low to High)</option>
+              <option value="salary-desc">Salary (High to Low)</option>
+            </select>
+          </div>
         </div>
-
-      </div>
+      )}
 
       {/* Employee List */}
       {!loading && !error && (
@@ -346,82 +329,79 @@ const Dashboard = () => {
         />
       )}
 
-{totalPages > 0 && (
-  <div className="flex flex-wrap items-center justify-between gap-4 mt-6">
+      {totalPages > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-4 mt-6">
 
-    <p className="text-sm text-gray-500">
-      Showing {startIndex + 1} to{" "}
-      {Math.min(endIndex, sortedEmployees.length)} of{" "}
-      {sortedEmployees.length} employees
-    </p>
+          <p className="text-sm text-gray-500">
+            Showing {startIndex + 1} to{" "}
+            {Math.min(endIndex, sortedEmployees.length)} of{" "}
+            {sortedEmployees.length} employees
+          </p>
 
-    <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2">
 
-      <button
-        onClick={() =>
-          setCurrentPage((prev) => prev - 1)
-        }
-        disabled={currentPage === 1}
-        className="px-3 py-2 border rounded-lg text-sm disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-100"
-      >
-        Previous
-      </button>
-
-      {Array.from(
-        { length: totalPages },
-        (_, index) => index + 1
-      ).map((page) => (
-
-        <button
-          key={page}
-          onClick={() => setCurrentPage(page)}
-          className={`px-3 py-2 rounded-lg text-sm border ${
-            currentPage === page
-              ? "bg-[#172d4d] text-white border-[#172d4d]"
-              : "bg-white text-gray-700 hover:bg-gray-100"
-          }`}
-        >
-          {page}
-        </button>
-
-      ))}
-
-      <button
-        onClick={() =>
-          setCurrentPage((prev) => prev + 1)
-        }
-        disabled={currentPage === totalPages}
-        className="px-3 py-2 border rounded-lg text-sm disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-100"
-      >
-        Next
-      </button>
-
-    </div>
-
-  </div>
-)}
-
-      {/* Add Employee Modal */}
-      {(isModalOpen || editingEmployee) && (
-        <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-50 p-4">
-
-          <div className="bg-white rounded-xl p-6 w-full max-w-lg">
-
-            <EmployeeForm
-              onAddEmployee={handleAddEmployee}
-              onUpdateEmployee={handleUpdateEmployee}
-              employeeToEdit={editingEmployee}
-              onClose={() => {
-                setIsModalOpen(false);
-                setEditingEmployee(null);
+            <button
+              onClick={() =>
+                setCurrentPage((prev) => prev - 1)
               }
+              disabled={currentPage === 1}
+              className="px-3 py-2 border rounded-lg text-sm disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-100"
+            >
+              Previous
+            </button>
+
+            {Array.from(
+              { length: totalPages },
+              (_, index) => index + 1
+            ).map((page) => (
+
+              <button
+                key={page}
+                onClick={() => setCurrentPage(page)}
+                className={`px-3 py-2 rounded-lg text-sm border ${currentPage === page
+                  ? "bg-[#172d4d] text-white border-[#172d4d]"
+                  : "bg-white text-gray-700 hover:bg-gray-100"
+                  }`}
+              >
+                {page}
+              </button>
+
+            ))}
+
+            <button
+              onClick={() =>
+                setCurrentPage((prev) => prev + 1)
               }
-            />
+              disabled={currentPage === totalPages}
+              className="px-3 py-2 border rounded-lg text-sm disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-100"
+            >
+              Next
+            </button>
 
           </div>
 
         </div>
       )}
+
+      {/* Add Employee Modal */}
+            <Modal
+        isOpen={isModalOpen || !!editingEmployee}
+        onClose={() => {
+          setIsModalOpen(false);
+          setEditingEmployee(null);
+        }}
+        title={editingEmployee ? "Edit Employee" : "Add Employee"}
+      >
+        <EmployeeForm
+          onAddEmployee={handleAddEmployee}
+          onUpdateEmployee={handleUpdateEmployee}
+          employeeToEdit={editingEmployee}
+          onClose={() => {
+            setIsModalOpen(false);
+            setEditingEmployee(null);
+          }}
+        />
+      </Modal>
 
     </main>
   );

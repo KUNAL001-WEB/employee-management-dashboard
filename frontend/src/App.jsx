@@ -8,39 +8,43 @@ import EmployeesPage from "./pages/EmployeesPage";
 import AddEmployeePage from "./pages/AddEmployeePage";
 import EditEmployeePage from "./pages/EditEmployeePage";
 import NotFoundPage from "./pages/NotFoundPage";
+import ErrorBoundary from "./errors/ErrorBoundary";
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
 
-        <Route path="/" element={<MainLayout />}>
-          <Route index element={<DashboardPage />} />
+    <ErrorBoundary>
+      <BrowserRouter>
+        <Routes>
 
-          <Route
-            path="employees"
-            element={<EmployeesPage />}
-          />
+          <Route path="/" element={<MainLayout />}>
+            <Route index element={<DashboardPage />} />
 
-          <Route
-            path="employees/add"
-            element={<AddEmployeePage />}
-          />
+            <Route
+              path="employees"
+              element={<EmployeesPage />}
+            />
 
-          <Route
-            path="employees/edit/:id"
-            element={<EditEmployeePage />}
-          />
+            <Route
+              path="employees/add"
+              element={<AddEmployeePage />}
+            />
 
-          <Route
-            path="*"
-            element={<NotFoundPage />}
-          />
+            <Route
+              path="employees/edit/:id"
+              element={<EditEmployeePage />}
+            />
 
-        </Route>
+            <Route
+              path="*"
+              element={<NotFoundPage />}
+            />
 
-      </Routes>
-    </BrowserRouter>
+          </Route>
+
+        </Routes>
+      </BrowserRouter>
+    </ErrorBoundary>
   );
 }
 

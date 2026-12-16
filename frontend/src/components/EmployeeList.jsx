@@ -1,11 +1,14 @@
-
 import React from "react";
 import EmployeeCard from "./EmployeeCard";
+import Loader from "./ui/Loader";
+import EmptyState from "./ui/EmptyState";
+import ErrorState from "./ui/ErrorState";
 
 const EmployeeList = ({
   employees,
   loading,
   error,
+  onRetry,
   onView,
   onDelete,
   onEdit
@@ -13,13 +16,7 @@ const EmployeeList = ({
 
   // Loading State
   if (loading) {
-    return (
-      <section className="mt-[35px]">
-        <p className="text-center text-gray-500">
-          Loading employees...
-        </p>
-      </section>
-    );
+    return <Loader message="Loading employees..." />;
   }
 
   return (
@@ -29,26 +26,13 @@ const EmployeeList = ({
         Employee List
       </h2>
 
-      {/* API Error */}
-      {error && (
-        <p className="text-red-500 mb-4">
-          {error}
-        </p>
-      )}
-
-      {/* Empty State */}
-      {employees.length === 0 ? (
-        <div className="bg-white text-center rounded-[10px] shadow-sm p-8">
-
-          <h3 className="text-lg font-semibold text-[#172d4d]">
-            No Employees Found
-          </h3>
-
-          <p className="text-gray-500 mt-2">
-            There are currently no employees to display.
-          </p>
-
-        </div>
+      {error ? (
+        <ErrorState onRetry={onRetry} />
+      ) : employees.length === 0 ? (
+        <EmptyState
+          title="No Employees Found"
+          message="There are currently no employees to display."
+        />
       ) : (
 
         /* Employee Cards */
