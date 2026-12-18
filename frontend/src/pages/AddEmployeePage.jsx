@@ -1,20 +1,25 @@
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 
 import EmployeeForm from "../components/EmployeeForm";
-import { useNavigate } from "react-router-dom";
-import { useEmployees } from "../context/EmployeeContext";
 import Modal from "../components/ui/Modal";
 
+import {
+  addEmployeeAsync,
+} from "../features/employees/EmployeeSlice";
+
 const AddEmployeePage = () => {
-
   const navigate = useNavigate();
-
-  const { addEmployee } = useEmployees();
+  const dispatch = useDispatch();
 
   const handleAddEmployee = async (employee) => {
-    return addEmployee({
-      ...employee,
-      id: Date.now()
-    });
+    try {
+      await dispatch(addEmployeeAsync(employee)).unwrap();
+      return true;
+    } catch (error) {
+      console.error("Failed to add employee:", error);
+      return false;
+    }
   };
 
   const handleClose = () => {
