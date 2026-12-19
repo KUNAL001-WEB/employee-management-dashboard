@@ -1,51 +1,94 @@
+import React, { lazy, Suspense } from "react";
 
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import MainLayout from "./layout/MainLayout";
 
-import DashboardPage from "./pages/DashboardPage";
-import EmployeesPage from "./pages/EmployeesPage";
-import AddEmployeePage from "./pages/AddEmployeePage";
-import EditEmployeePage from "./pages/EditEmployeePage";
-import NotFoundPage from "./pages/NotFoundPage";
 import ErrorBoundary from "./errors/ErrorBoundary";
 
+// Lazy Loading
+const DashboardPage = lazy(() =>
+  import("./pages/DashboardPage")
+);
+
+const EmployeesPage = lazy(() =>
+  import("./pages/EmployeesPage")
+);
+
+const AddEmployeePage = lazy(() =>
+  import("./pages/AddEmployeePage")
+);
+
+const EditEmployeePage = lazy(() =>
+  import("./pages/EditEmployeePage")
+);
+
+const NotFoundPage = lazy(() =>
+  import("./pages/NotFoundPage")
+);
+
+
 function App() {
+
   return (
 
     <ErrorBoundary>
+
       <BrowserRouter>
-        <Routes>
 
-          <Route path="/" element={<MainLayout />}>
-            <Route index element={<DashboardPage />} />
+        <Suspense
+          fallback={
+            <div className="flex justify-center items-center min-h-screen">
 
-            <Route
-              path="employees"
-              element={<EmployeesPage />}
-            />
+              <div className="text-blue-600 text-lg font-semibold">
+                Loading Page...
+              </div>
 
-            <Route
-              path="employees/add"
-              element={<AddEmployeePage />}
-            />
+            </div>
+          }
+        >
 
-            <Route
-              path="employees/edit/:id"
-              element={<EditEmployeePage />}
-            />
+          <Routes>
 
-            <Route
-              path="*"
-              element={<NotFoundPage />}
-            />
+            <Route path="/" element={<MainLayout />}>
 
-          </Route>
+              <Route
+                index
+                element={<DashboardPage />}
+              />
 
-        </Routes>
+              <Route
+                path="employees"
+                element={<EmployeesPage />}
+              />
+
+              <Route
+                path="employees/add"
+                element={<AddEmployeePage />}
+              />
+
+              <Route
+                path="employees/edit/:id"
+                element={<EditEmployeePage />}
+              />
+
+              <Route
+                path="*"
+                element={<NotFoundPage />}
+              />
+
+            </Route>
+
+          </Routes>
+
+        </Suspense>
+
       </BrowserRouter>
+
     </ErrorBoundary>
+
   );
+
 }
 
 export default App;

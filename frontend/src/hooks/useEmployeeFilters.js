@@ -95,14 +95,20 @@ const useEmployeeFilters = (employees) => {
 
 
     // Pagination
-    const totalPages = Math.ceil(sortedEmployees.length / employeePerPage);
+    const totalPages = Math.ceil(
+        sortedEmployees.length / employeePerPage
+    );
 
     const startIndex = (currentPage - 1) * employeePerPage;
 
-    const paginatedEmployees = sortedEmployees.slice(
-        startIndex,
-        startIndex + employeePerPage
-    );
+    const paginatedEmployees = useMemo(() => {
+
+        return sortedEmployees.slice(
+            startIndex,
+            startIndex + employeePerPage
+        );
+
+    }, [sortedEmployees, startIndex]);
 
 
     // Reset Page

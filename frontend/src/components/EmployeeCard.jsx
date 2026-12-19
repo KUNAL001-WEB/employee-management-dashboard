@@ -68,4 +68,4 @@ const EmployeeCard = ({ employee, onView, onDelete, onEdit }) => {
   );
 };
 
-export default EmployeeCard;
+export default React.memo(EmployeeCard);
