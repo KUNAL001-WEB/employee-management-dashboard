@@ -1,157 +1,178 @@
 import { useState, useEffect, useMemo } from "react";
+import { useSelector } from "react-redux";
 
 const useEmployeeFilters = (employees) => {
 
-    const [search, setSearch] = useState("");
-    const [debounceSearch, setDebounceSearch] = useState("");
+// Get preferences from Redux
+const defaultSort = useSelector(
+    (state) => state.profile.preferences.defaultSort
+);
 
-    const [department, setDepartment] = useState("All");
-    const [status, setStatus] = useState("All");
+const employeePerPage = useSelector(
+    (state) => Number(state.profile.preferences.employeesPerPage) || 5
+);
 
-    const [sortBy, setSortBy] = useState("name-asc");
-    const [currentPage, setCurrentPage] = useState(1);
+// Search states
+const [search, setSearch] = useState("");
+const [debounceSearch, setDebounceSearch] = useState("");
 
-    const employeePerPage = 5;
+// Filter states
+const [department, setDepartment] = useState("All");
+const [status, setStatus] = useState("All");
 
+// Sorting state
+const [sortBy, setSortBy] = useState(defaultSort || "name-asc");
 
-    // Debouncing
-    useEffect(() => {
-
-        const timer = setTimeout(() => {
-            setDebounceSearch(search);
-        }, 300);
-
-        return () => clearTimeout(timer);
-
-    }, [search]);
-
-
-    // Departments
-    const departments = useMemo(() => {
-
-        return [
-            ...new Set(employees.map(emp => emp.department))
-        ];
-
-    }, [employees]);
+// Pagination state
+const [currentPage, setCurrentPage] = useState(1);
 
 
-    // Search and Filters
-    const filteredEmployees = useMemo(() => {
+// Update sorting when Redux preference changes
+useEffect(() => {
 
-        return employees.filter((employee) => {
+    setSortBy(defaultSort || "name-asc");
 
-            const value = debounceSearch.trim().toLowerCase();
-
-            const matchesSearch =
-                (employee.name || "").toLowerCase().includes(value) ||
-                (employee.email || "").toLowerCase().includes(value);
-
-            const matchesDepartment =
-                department === "All" ||
-                employee.department === department;
-
-            const matchesStatus =
-                status === "All" ||
-                employee.status === status;
-
-            return matchesSearch && matchesDepartment && matchesStatus;
-
-        });
-
-    }, [employees, debounceSearch, department, status]);
+}, [defaultSort]);
 
 
-    // Sorting
-    const sortedEmployees = useMemo(() => {
+// Debouncing
+useEffect(() => {
 
-        const sorted = [...filteredEmployees];
+    const timer = setTimeout(() => {
+        setDebounceSearch(search);
+    }, 300);
 
-        switch (sortBy) {
+    return () => clearTimeout(timer);
 
-            case "name-asc":
-                return sorted.sort((a, b) => a.name.localeCompare(b.name));
-
-            case "name-desc":
-                return sorted.sort((a, b) => b.name.localeCompare(a.name));
-
-            case "department-asc":
-                return sorted.sort((a, b) => a.department.localeCompare(b.department));
-
-            case "department-desc":
-                return sorted.sort((a, b) => b.department.localeCompare(a.department));
-
-            case "salary-asc":
-                return sorted.sort((a, b) => a.salary - b.salary);
-
-            case "salary-desc":
-                return sorted.sort((a, b) => b.salary - a.salary);
-
-            default:
-                return sorted;
-        }
-
-    }, [filteredEmployees, sortBy]);
+}, [search]);
 
 
-    // Pagination
-    const totalPages = Math.ceil(
-        sortedEmployees.length / employeePerPage
+// Departments
+const departments = useMemo(() => {
+
+    return [
+        ...new Set(employees.map(emp => emp.department))
+    ];
+
+}, [employees]);
+
+
+// Search and Filters
+const filteredEmployees = useMemo(() => {
+
+    return employees.filter((employee) => {
+
+        const value = debounceSearch.trim().toLowerCase();
+
+        const matchesSearch =
+            (employee.name || "").toLowerCase().includes(value) ||
+            (employee.email || "").toLowerCase().includes(value);
+
+        const matchesDepartment =
+            department === "All" ||
+            employee.department === department;
+
+        const matchesStatus =
+            status === "All" ||
+            employee.status === status;
+
+        return matchesSearch && matchesDepartment && matchesStatus;
+
+    });
+
+}, [employees, debounceSearch, department, status]);
+
+
+// Sorting
+const sortedEmployees = useMemo(() => {
+
+    const sorted = [...filteredEmployees];
+
+    switch (sortBy) {
+
+        case "name-asc":
+            return sorted.sort((a, b) => a.name.localeCompare(b.name));
+
+        case "name-desc":
+            return sorted.sort((a, b) => b.name.localeCompare(a.name));
+
+        case "department-asc":
+            return sorted.sort((a, b) => a.department.localeCompare(b.department));
+
+        case "department-desc":
+            return sorted.sort((a, b) => b.department.localeCompare(a.department));
+
+        case "salary-asc":
+            return sorted.sort((a, b) => a.salary - b.salary);
+
+        case "salary-desc":
+            return sorted.sort((a, b) => b.salary - a.salary);
+
+        default:
+            return sorted;
+    }
+
+}, [filteredEmployees, sortBy]);
+
+
+// Pagination
+const totalPages = Math.ceil(
+    sortedEmployees.length / employeePerPage
+);
+
+const startIndex = (currentPage - 1) * employeePerPage;
+
+const paginatedEmployees = useMemo(() => {
+
+    return sortedEmployees.slice(
+        startIndex,
+        startIndex + employeePerPage
     );
 
-    const startIndex = (currentPage - 1) * employeePerPage;
-
-    const paginatedEmployees = useMemo(() => {
-
-        return sortedEmployees.slice(
-            startIndex,
-            startIndex + employeePerPage
-        );
-
-    }, [sortedEmployees, startIndex]);
+}, [sortedEmployees, startIndex, employeePerPage]);
 
 
-    // Reset Page
-    useEffect(() => {
+// Reset Page
+useEffect(() => {
 
+    setCurrentPage(1);
+
+}, [debounceSearch, department, status, sortBy, employeePerPage]);
+
+
+// Employee Deletion Page Correction
+useEffect(() => {
+
+    if (totalPages === 0 && currentPage !== 1) {
         setCurrentPage(1);
+    }
 
-    }, [debounceSearch, department, status, sortBy]);
+    else if (currentPage > totalPages && totalPages > 0) {
+        setCurrentPage(totalPages);
+    }
 
-
-    // Employee Deletion Page Correction
-    useEffect(() => {
-
-        if (totalPages === 0 && currentPage !== 1) {
-            setCurrentPage(1);
-        }
-
-        else if (currentPage > totalPages && totalPages > 0) {
-            setCurrentPage(totalPages);
-        }
-
-    }, [currentPage, totalPages]);
+}, [currentPage, totalPages]);
 
 
-    return {
-        search,
-        setSearch,
-        department,
-        setDepartment,
-        status,
-        setStatus,
-        sortBy,
-        setSortBy,
-        currentPage,
-        setCurrentPage,
-        departments,
-        filteredEmployees,
-        sortedEmployees,
-        paginatedEmployees,
-        totalPages,
-        startIndex,
-        endIndex: startIndex + employeePerPage
-    };
+return {
+    search,
+    setSearch,
+    department,
+    setDepartment,
+    status,
+    setStatus,
+    sortBy,
+    setSortBy,
+    currentPage,
+    setCurrentPage,
+    departments,
+    filteredEmployees,
+    sortedEmployees,
+    paginatedEmployees,
+    totalPages,
+    startIndex,
+    endIndex: Math.min(startIndex + employeePerPage, sortedEmployees.length)
+};
 
 };
 

@@ -23,6 +23,10 @@ const EditEmployeePage = lazy(() =>
   import("./pages/EditEmployeePage")
 );
 
+const SettingsPage = lazy(() =>
+  import("./pages/SettingsPage")
+);
+
 const NotFoundPage = lazy(() =>
   import("./pages/NotFoundPage")
 );
@@ -70,6 +74,11 @@ function App() {
               <Route
                 path="employees/edit/:id"
                 element={<EditEmployeePage />}
+              />
+
+              <Route
+                path="settings"
+                element={<SettingsPage />}
               />
 
               <Route

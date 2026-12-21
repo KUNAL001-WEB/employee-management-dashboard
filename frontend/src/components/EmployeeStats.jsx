@@ -38,20 +38,20 @@ const EmployeeStats = ({ employees, loading }) => {
 
     return (
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 my-[25px]">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5 my-[25px]">
 
             {stats.map((item) => (
 
                 <div
                     key={item.title}
-                    className="bg-white p-[22px] rounded-[10px] shadow-sm"
+                    className="bg-white p-4 sm:p-[22px] rounded-[10px] shadow-sm"
                 >
 
-                    <p className="text-gray-500">
+                    <p className="text-sm sm:text-base text-gray-500">
                         {item.title}
                     </p>
 
-                    <h2 className={`${item.color} text-3xl font-bold mt-2`}>
+                    <h2 className={`${item.color} text-2xl sm:text-3xl font-bold mt-2`}>
                         {loading ? "—" : item.value}
                     </h2>
 

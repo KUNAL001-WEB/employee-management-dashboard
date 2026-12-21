@@ -11,7 +11,8 @@ const EmployeeList = ({
   onRetry,
   onView,
   onDelete,
-  onEdit
+  onEdit,
+  showTitle = true,
 }) => {
 
   // Loading State
@@ -22,9 +23,11 @@ const EmployeeList = ({
   return (
     <section className="mt-[35px]">
 
-      <h2 className="text-[#172d4d] text-xl font-bold mb-5">
-        Employee List
-      </h2>
+      {showTitle && (
+        <h2 className="text-[#172d4d] text-xl font-bold mb-5">
+          Employee List
+        </h2>
+      )}
 
       {error ? (
         <ErrorState onRetry={onRetry} />

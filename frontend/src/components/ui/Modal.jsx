@@ -29,7 +29,7 @@ const Modal = ({ isOpen, onClose, title, children }) => {
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={titleId}
-                className="bg-white rounded-lg shadow-lg w-full max-w-lg p-6"
+                className="max-h-[calc(100vh_-_2rem)] w-full max-w-lg overflow-y-auto rounded-lg bg-white p-6 shadow-lg"
             >
                 <div className="flex justify-between items-center mb-5">
                     <h2 id={titleId} className="text-[#172d4d] text-xl font-bold">

@@ -29,7 +29,7 @@
       "name": "Neha Singh",
       "email": "neha.singh@example.com",
       "department": "Marketing",
-      "salary": 45000,
+      "salary": 46000,
       "status": "Active"
     },
     {
@@ -84,7 +84,7 @@
       "name": "Gopal Sharma",
       "email": "gopal.sharma@example.com",
       "department": "IT",
-      "salary": 45000,
+      "salary": 43000,
       "status": "Active",
       "id": 1796992510729
     },
@@ -103,6 +103,14 @@
       "salary": 27500,
       "status": "Inactive",
       "id": 1797423921767
+    },
+    {
+      "name": "Vishal Singh",
+      "email": "vis.singh@example.com",
+      "department": "Finance",
+      "salary": 26000,
+      "status": "Active",
+      "id": 1797423921768
     }
   ]
 }

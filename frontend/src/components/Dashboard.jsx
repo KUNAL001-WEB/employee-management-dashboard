@@ -10,12 +10,21 @@ import EmployeeForm from "./EmployeeForm";
 import EmployeeFilters from "./EmployeeFilters";
 import EmployeeStats from "./EmployeeStats";
 import EmployeePagination from "./EmployeePagination";
-
+import { useDispatch, useSelector } from "react-redux";
 import useEmployeeData from "../hooks/useEmployeeData";
 import useEmployeeFilters from "../hooks/useEmployeeFilters";
+import NotificationCenter from "./NotificationCenter";
+import { clearNotifications } from "../features/notifications/notificationSlice";
 
 
 const Dashboard = () => {
+
+
+    const dispatch = useDispatch();
+    const { profile, preferences } = useSelector((state) => state.profile);
+    const notifications = useSelector((state) => state.notifications.items);
+
+    const displayName = profile?.name?.trim() || "there";
 
     // Redux Data
     const {
@@ -42,7 +51,7 @@ const Dashboard = () => {
 
     return (
 
-        <main className="flex-1 min-w-0 p-[30px] max-[768px]:p-5">
+        <div className="min-w-0">
 
             {/* Header */}
             <div className="flex justify-between items-center flex-wrap gap-4">
@@ -53,16 +62,23 @@ const Dashboard = () => {
                     </h1>
 
                     <p className="text-gray-500 mt-2">
-                        Welcome to your Employee Management Dashboard.
+                        Welcome back, {displayName}! Manage your employees from one place.
                     </p>
                 </div>
 
-                <Button onClick={() => setIsModalOpen(true)}>
-                    + Add Employee
-                </Button>
+                <div className="relative ml-auto flex shrink-0 items-center gap-3">
+                    {preferences.dashboardNotifications && (
+                        <NotificationCenter
+                            notifications={notifications}
+                            onClear={() => dispatch(clearNotifications())}
+                        />
+                    )}
+                    <Button onClick={() => setIsModalOpen(true)}>
+                        + Add Employee
+                    </Button>
+                </div>
 
             </div>
-
 
             {/* Statistics */}
             <EmployeeStats
@@ -137,6 +153,7 @@ const Dashboard = () => {
                     onView={handleViewEmployee}
                     onDelete={handleDeleteEmployee}
                     onEdit={setEditingEmployee}
+                    showTitle={false}
                 />
 
             )}
@@ -191,7 +208,7 @@ const Dashboard = () => {
 
             </Modal>
 
-        </main>
+        </div>
 
     );
 
