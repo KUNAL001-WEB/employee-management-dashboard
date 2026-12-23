@@ -1,4 +1,3 @@
-import React from "react";
 import EmployeeCard from "./EmployeeCard";
 import Loader from "./ui/Loader";
 import EmptyState from "./ui/EmptyState";

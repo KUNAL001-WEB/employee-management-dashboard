@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 const Input = ({
     label,
     name,
@@ -13,7 +15,8 @@ const Input = ({
     containerClassName = "",
     ...inputProps
 }) => {
-    const inputId = id || name;
+    const generatedId = useId();
+    const inputId = id || name || generatedId;
 
     return (
         <div className={containerClassName}>

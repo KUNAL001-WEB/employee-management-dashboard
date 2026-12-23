@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import  { useEffect, useRef, useState } from "react";
 
 import Input from "./ui/Input";
 import Button from "./ui/Button";

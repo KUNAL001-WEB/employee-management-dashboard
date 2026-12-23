@@ -1,5 +1,3 @@
-import React from "react";
-
 const getVisiblePages = (currentPage, totalPages) => {
   const firstPage = Math.max(1, currentPage - 1);
   const lastPage = Math.min(totalPages, currentPage + 1);
